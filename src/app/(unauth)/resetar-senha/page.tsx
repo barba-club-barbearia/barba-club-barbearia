@@ -68,7 +68,7 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-zinc-900 to-zinc-950 p-4">
+    <div className="min-h-dvh flex items-center justify-center bg-gradient-to-b from-zinc-900 to-zinc-950 p-4">
       <Card className="w-full max-w-md bg-zinc-900 border-zinc-800">
         <CardHeader className="space-y-4">
           <div className="flex justify-center">

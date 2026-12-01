@@ -20,6 +20,16 @@ export const metadata: Metadata = {
   },
   other: {
     "Cache-Control": "public, max-age=3600, must-revalidate",
+    "mobile-web-app-capable": "yes",
+    "apple-mobile-web-app-capable": "yes",
+    "apple-mobile-web-app-status-bar-style": "black-translucent",
+  },
+  viewport: {
+    width: 'device-width',
+    initialScale: 1,
+    maximumScale: 1,
+    userScalable: false,
+    viewportFit: 'cover',
   },
 };
 
