@@ -9,7 +9,7 @@ import { useUserStore } from "@/store/useUser";
 import { usePushNotification } from "@/hooks/usePushNotification";
 import { Switch } from "@/components/ui/switch";
 
-const SettingsPage = ({ session, barberData }: any) => {
+const SettingsPage = ({ session }: { session: any }) => {
   const [isLoading, setIsLoading] = useState(false);
   const { subscribeToPush, unsubscribeFromPush, subscription } =
     usePushNotification();
@@ -31,13 +31,17 @@ const SettingsPage = ({ session, barberData }: any) => {
       }
     } catch (error) {
       console.error("Error toggling notifications:", error);
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Não foi possível atualizar as notificações";
+      alert(message);
     }
     setIsLoading(false);
   };
 
   return (
     <div className="flex flex-col gap-4 p-4 bg-black">
-      {/* Profile Section */}
       <div className="flex items-center gap-2 text-white">
         <User className="w-5 h-5" />
         <span>Perfil</span>
@@ -47,20 +51,6 @@ const SettingsPage = ({ session, barberData }: any) => {
         <span className="text-zinc-400">{session?.user?.email}</span>
       </div>
 
-      {/* Selected Barber Section */}
-      <div className="text-white">Barbeiro selecionado</div>
-      <div className="bg-zinc-900/60 rounded-lg p-4">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-orange-500 rounded-full flex items-center justify-center text-white">
-            {barberData?.name?.[0] || "W"}
-          </div>
-          <span className="text-white">
-            {barberData?.name || "Welligton da Silva"}
-          </span>
-        </div>
-      </div>
-
-      {/* Settings Section */}
       <div className="text-white">Configurações</div>
       <div className="bg-zinc-900/60 rounded-lg">
         <div className="p-4 flex items-center justify-between">

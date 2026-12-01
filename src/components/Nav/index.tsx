@@ -16,7 +16,7 @@ const NavItem = ({
   href: string;
   isActive?: boolean;
 }) => (
-  <Link href={href}>
+  <Link href={href} prefetch>
     <div className="flex flex-col items-center gap-1 py-3 px-4 w-[110px]">
       <div
         className={`h-6 w-6 flex items-center justify-center ${

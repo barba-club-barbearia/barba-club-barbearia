@@ -42,7 +42,7 @@ export async function POST() {
   if (barbershop.is_open) {
     await prisma.barbershop.update({
       where: { id: barbershop.id },
-      data: { is_open: false },
+      data: { is_open: false, is_on_break: false, break_until: null },
     });
 
     return NextResponse.json({ message: "Barbearia fechada!" });
@@ -50,7 +50,12 @@ export async function POST() {
 
   await prisma.barbershop.update({
     where: { id: barbershop.id },
-    data: { is_open: true, opened_at: new Date() },
+    data: {
+      is_open: true,
+      opened_at: new Date(),
+      is_on_break: false,
+      break_until: null,
+    },
   });
 
   return NextResponse.json({ message: "Barbearia aberta!" });
