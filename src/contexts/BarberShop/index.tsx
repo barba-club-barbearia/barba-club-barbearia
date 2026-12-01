@@ -7,16 +7,20 @@ import { QueueItem } from "@/app/types";
 interface BarbershopContextData {
   queue: QueueItem[] | null;
   isLoading: boolean;
-  isOpen: boolean;
+  isOpen: boolean | null;
+  isOnBreak: boolean;
+  breakUntil: string | null;
   handleBarberStatus: () => void;
+  startLunchBreak: (until: string) => void;
+  endLunchBreak: () => void;
   removeFromQueue: (id: string) => void;
   addToQueue: (userId: string) => void;
 }
 
 interface BarberShopProviderProps {
   children: ReactNode;
-  initialStatus: boolean;
-  initialQueue: QueueItem[] | null;
+  initialStatus?: boolean;
+  initialQueue?: QueueItem[] | null;
   barberId?: string;
 }
 
@@ -35,14 +39,18 @@ export const useBarbershop = (): BarbershopContextData => {
 export const BarbershopProvider = ({
   children,
   initialStatus,
-  initialQueue,
+  initialQueue = null,
   barberId,
 }: BarberShopProviderProps) => {
   const {
     handleBarberStatus,
+    startLunchBreak,
+    endLunchBreak,
     removeFromQueue,
     addToQueue,
     isOpen,
+    isOnBreak,
+    breakUntil,
     queue,
     isLoading,
   } = useQueueSocket({ initialQueue, initialStatus, barberId });
@@ -51,10 +59,14 @@ export const BarbershopProvider = ({
     <BarbershopContext.Provider
       value={{
         handleBarberStatus,
+        startLunchBreak,
+        endLunchBreak,
         removeFromQueue,
         addToQueue,
         isLoading,
         isOpen,
+        isOnBreak,
+        breakUntil,
         queue,
       }}
     >

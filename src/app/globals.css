@@ -2,9 +2,73 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Variável CSS para altura da viewport */
+:root {
+  --vh: 1vh;
+}
+
+/* Prevenir problemas de viewport em mobile */
+html {
+  height: 100%;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
 body {
   color: var(--background);
   font-family: Arial, Helvetica, sans-serif;
+  height: 100%;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  /* Prevenir mudanças de viewport no mobile */
+  position: fixed;
+  width: 100%;
+  top: 0;
+  left: 0;
+}
+
+/* Prevenir zoom em inputs no iOS */
+input, textarea, select {
+  font-size: 16px;
+}
+
+/* Prevenir pull-to-refresh em alguns navegadores */
+body {
+  overscroll-behavior: none;
+}
+
+/* Garantir que o conteúdo principal seja scrollável */
+#__next {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Prevenir problemas de viewport em elementos com scroll */
+main {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* Prevenir bounce scroll no iOS */
+* {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Configurações específicas para mobile */
+@media screen and (max-width: 768px) {
+  body {
+    /* Forçar altura fixa no mobile */
+    height: 100vh !important;
+    height: calc(var(--vh, 1vh) * 100) !important;
+    height: -webkit-fill-available !important;
+  }
+  
+  html {
+    height: 100vh !important;
+    height: calc(var(--vh, 1vh) * 100) !important;
+    height: -webkit-fill-available !important;
+  }
 }
 
 @layer base {

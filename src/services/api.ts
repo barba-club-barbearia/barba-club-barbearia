@@ -40,8 +40,9 @@ export const getSubscription = async ({
   userId: string;
 }): Promise<PushSubscription[] | null> => {
   try {
-    const result = await axiosInstanceBackendWebSocket.get(
-      `/subscriptions/${userId}`
+    // Proxy via Next API to avoid mixed-content blocks (HTTPS app → HTTP websocket host).
+    const result = await axiosInstanceBackendNextjs.get(
+      `/api/subscriptions/${userId}`
     );
 
     return result.data ?? [];
@@ -54,7 +55,7 @@ export const saveSubscription = async ({
   userId,
   subscription,
 }: SaveSubscriptionType) => {
-  const result = await axiosInstanceBackendWebSocket.post("/subscriptions", {
+  const result = await axiosInstanceBackendNextjs.post("/api/subscriptions", {
     subscription,
     userId,
   });
@@ -69,7 +70,7 @@ export const deleteSubscription = async ({
   userId: string;
   endpoint?: string;
 }) => {
-  const result = await axiosInstanceBackendWebSocket.delete("/subscriptions", {
+  const result = await axiosInstanceBackendNextjs.delete("/api/subscriptions", {
     data: { userId, endpoint },
   });
 
