@@ -1,9 +1,8 @@
 "use client";
 
+import { Home, Scissors, UserCircle } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-
-import { Home, Scissors, UserCircle } from "lucide-react";
 
 const NavItem = ({
   icon,

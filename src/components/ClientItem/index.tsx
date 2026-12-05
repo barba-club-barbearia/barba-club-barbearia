@@ -1,13 +1,9 @@
-import React, { memo } from "react";
-
 import { Trash2 } from "lucide-react";
-
-import { formatDate } from "@/utils/formatDate";
-
-import { User as UserType } from "@/types/user";
+import React, { memo } from "react";
+import type { QueueItem } from "@/app/types";
 import { Badge } from "@/components/ui/badge";
-
-import { QueueItem } from "@/app/types";
+import type { User as UserType } from "@/types/user";
+import { formatDate } from "@/utils/formatDate";
 
 interface ClientItemProps {
   item: QueueItem;
@@ -64,6 +60,7 @@ export const ClientItem = memo(
           {/* Botão de remover (apenas para admin) */}
           {user?.isAdmin && !isCurrentUser && (
             <button
+              type="button"
               onClick={() => removeFromQueue(item.id)}
               className="flex items-center gap-1 text-sm text-red-400 hover:text-red-500 hover:bg-red-500/10 p-2 rounded-lg transition-colors"
               title="Remover da fila" // Tooltip para explicar a ação

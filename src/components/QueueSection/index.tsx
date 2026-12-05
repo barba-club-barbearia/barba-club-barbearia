@@ -1,22 +1,21 @@
 "use client";
 
-import React, { useMemo } from "react";
-import { Button } from "@/components/ui/button";
 import {
   AlertCircle,
   CircleMinus,
   CirclePlus,
   Clock,
   Loader2,
-  UtensilsCrossed,
   Users,
+  UtensilsCrossed,
 } from "lucide-react";
-
+import React, { useMemo } from "react";
+import type { QueueItem } from "@/app/types";
+import { Button } from "@/components/ui/button";
 import { useBarbershop } from "@/contexts/BarberShop";
-import { LoadingState } from "../LoadingState";
-import { QueueItem } from "@/app/types";
+import type { User } from "@/types/user";
 import { ClientItem } from "../ClientItem";
-import { User } from "@/types/user";
+import { LoadingState } from "../LoadingState";
 
 function formatBreakUntil(breakUntil: string | null) {
   if (!breakUntil) return "";
@@ -65,26 +64,6 @@ const QueueSection = ({ user }: { user: User }) => {
 
   return (
     <div className="flex flex-col gap-4 p-4 bg-black text-white">
-      {isOpen && isOnBreak && (
-        <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-4">
-          <div className="flex items-start gap-3">
-            <UtensilsCrossed className="h-5 w-5 text-amber-400 shrink-0" />
-            <div>
-              <p className="text-sm font-medium text-amber-300">
-                Pausa para almoço
-              </p>
-              <p className="text-sm text-amber-200/80 mt-1">
-                O atendimento está pausado
-                {breakUntil
-                  ? ` e volta às ${formatBreakUntil(breakUntil)}`
-                  : ""}
-                . Você ainda pode entrar ou sair da fila.
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
-
       {isOpen && !isOnBreak && (
         <div className="bg-[#1a1a1a] rounded-lg p-4">
           <div className="flex items-start gap-3">
@@ -98,11 +77,7 @@ const QueueSection = ({ user }: { user: User }) => {
         </div>
       )}
 
-      <div
-        className={`bg-[#1a1a1a] rounded-lg p-4 ${
-          isOnBreak ? "opacity-80" : ""
-        }`}
-      >
+      <div className="bg-[#1a1a1a] rounded-lg p-4">
         <h2 className="text-lg font-semibold mb-3">Status da fila</h2>
         <div className="space-y-4">
           {queueInteractive && (
@@ -192,24 +167,59 @@ const QueueSection = ({ user }: { user: User }) => {
         </div>
       </div>
 
-      {queue && queue.length > 0 && isOpen && (
+      {isOpen && ((queue?.length ?? 0) > 0 || isOnBreak) && (
         <div
-          className={`bg-[#1a1a1a] rounded-lg ${isOnBreak ? "opacity-70" : ""}`}
+          className={`relative bg-[#1a1a1a] rounded-lg overflow-hidden ${
+            isOnBreak ? "min-h-[280px]" : ""
+          }`}
         >
           <div className="p-4">
             <h2 className="text-lg font-semibold mb-3">Clientes na fila</h2>
-            <div className="space-y-3">
-              {queue.map((item, index) => (
-                <ClientItem
-                  index={index}
-                  key={item.id}
-                  item={item}
-                  removeFromQueue={removeFromQueue}
-                  user={user}
-                />
-              ))}
+            <div
+              className={`space-y-3 ${
+                isOnBreak ? "pointer-events-none select-none" : ""
+              }`}
+            >
+              {(queue?.length ?? 0) > 0 ? (
+                queue!.map((item, index) => (
+                  <ClientItem
+                    index={index}
+                    key={item.id}
+                    item={item}
+                    removeFromQueue={removeFromQueue}
+                    user={user}
+                  />
+                ))
+              ) : (
+                <div className="rounded-lg p-6 bg-[#2a2a2a] text-center text-sm text-zinc-500">
+                  Nenhum cliente na fila ainda
+                </div>
+              )}
             </div>
           </div>
+
+          {isOnBreak && (
+            <div className="absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-black/75 backdrop-blur-[2px] p-4">
+              <div className="w-full max-w-[220px] aspect-square rounded-2xl border border-amber-500/30 bg-[#1a1a1a] shadow-xl flex flex-col items-center justify-center text-center gap-3 px-4">
+                <div className="h-14 w-14 rounded-xl bg-amber-500/15 flex items-center justify-center">
+                  <UtensilsCrossed className="h-7 w-7 text-amber-400" />
+                </div>
+                <div>
+                  <p className="text-base font-semibold text-amber-300">
+                    Almoçando agora
+                  </p>
+                  <p className="text-sm text-zinc-300 mt-1">
+                    {breakUntil
+                      ? `Volta às ${formatBreakUntil(breakUntil)}`
+                      : "Voltamos em breve"}
+                  </p>
+                  <p className="text-xs text-zinc-500 mt-2">
+                    A fila continua ativa
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { normalizeName } from "@/utils/normalizeName";
 import prisma from "@/lib/prisma";
+import { normalizeName } from "@/utils/normalizeName";
 
 export async function POST(request: Request) {
   try {
@@ -21,7 +21,7 @@ export async function POST(request: Request) {
       );
     }
 
-    let normalizedName;
+    let normalizedName: string;
 
     try {
       normalizedName = normalizeName(name);

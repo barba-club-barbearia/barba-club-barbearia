@@ -1,29 +1,38 @@
 "use client";
 
+import { useSession } from "next-auth/react";
+import { useEffect } from "react";
 import { getSubscription } from "@/services/api";
 import { useUserStore } from "@/store/useUser";
-import { useEffect } from "react";
 
 export const AppStart = ({ user }: any) => {
+  const { data: session } = useSession();
   const setUser = useUserStore((s) => s.setUser);
   const setSubscription = useUserStore((s) => s.setSubscription);
 
+  const activeUser = session?.user ?? user;
+
   useEffect(() => {
-    if (!user) return;
+    if (!activeUser?.id) return;
 
     setUser({
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      isAdmin: user.isAdmin,
-      barberId: user.barberId,
+      id: activeUser.id,
+      name: activeUser.name,
+      email: activeUser.email,
+      isAdmin: Boolean(activeUser.isAdmin),
+      barberId: activeUser.barberId,
     });
+  }, [activeUser, setUser]);
+
+  useEffect(() => {
+    if (!activeUser?.id || !("serviceWorker" in navigator)) return;
 
     const syncSubscription = async (userId: string) => {
       const subscriptions = await getSubscription({ userId });
-      if (!subscriptions?.length || !("serviceWorker" in navigator)) return;
+      if (!subscriptions?.length) return;
 
-      const registration = await navigator.serviceWorker.register("/sw-push.js");
+      const registration =
+        await navigator.serviceWorker.register("/sw-push.js");
       const subscriptionBrowser =
         await registration.pushManager.getSubscription();
 
@@ -36,8 +45,8 @@ export const AppStart = ({ user }: any) => {
       }
     };
 
-    syncSubscription(user.id);
-  }, [user, setSubscription, setUser]);
+    syncSubscription(activeUser.id);
+  }, [activeUser?.id, setSubscription]);
 
   return null;
 };

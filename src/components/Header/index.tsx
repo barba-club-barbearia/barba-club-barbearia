@@ -1,10 +1,7 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
 import { Loader2, Scissors, UtensilsCrossed } from "lucide-react";
-import { useBarbershop } from "@/contexts/BarberShop";
-import { useUserStore } from "@/store/useUser";
-import { Button } from "@/components/ui/button";
+import React, { useMemo, useState } from "react";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -14,8 +11,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useBarbershop } from "@/contexts/BarberShop";
+import { useUserStore } from "@/store/useUser";
 
 function defaultLunchTime() {
   const date = new Date();

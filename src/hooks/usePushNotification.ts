@@ -13,13 +13,21 @@ async function getPushRegistration() {
     throw new Error("Notificações exigem HTTPS (ou localhost)");
   }
 
+  if (typeof Notification === "undefined") {
+    throw new Error("Notificações não estão disponíveis neste dispositivo");
+  }
+
   const permission = await Notification.requestPermission();
   if (permission !== "granted") {
-    throw new Error("Permissão de notificação negada");
+    throw new Error(
+      "Permissão de notificação negada. No Mac, confira também Ajustes do Sistema > Notificações > Chrome/Safari."
+    );
   }
 
   // Dedicated SW registration so push events are not swallowed by next-pwa's cache SW.
-  return navigator.serviceWorker.register(PUSH_SW_URL);
+  const registration = await navigator.serviceWorker.register(PUSH_SW_URL);
+  await navigator.serviceWorker.ready;
+  return registration;
 }
 
 export function usePushNotification() {
@@ -30,15 +38,18 @@ export function usePushNotification() {
     const registration = await getPushRegistration();
     await registration.update();
 
+    // Always refresh: stale FCM/Apple endpoints look "on" in UI but never deliver.
     const existing = await registration.pushManager.getSubscription();
-    const pushSubscription =
-      existing ??
-      (await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(
-          process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!
-        ),
-      }));
+    if (existing) {
+      await existing.unsubscribe();
+    }
+
+    const pushSubscription = await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(
+        process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!
+      ),
+    });
 
     await saveSubscription({
       userId,

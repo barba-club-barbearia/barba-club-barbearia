@@ -1,17 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
-
-import { useSession } from "next-auth/react";
+import type { Barber } from "@prisma/client";
+import { Check, Clock, Loader2, UserRound } from "lucide-react";
 import { useRouter } from "next/navigation";
-
-import { Barber } from "@prisma/client";
-
-import { UserRound, Clock, Check, Loader2 } from "lucide-react";
-
-import { useUserStore } from "@/store/useUser";
-
+import { useSession } from "next-auth/react";
+import React, { useState } from "react";
 import { updateUser } from "@/services/api";
+import { useUserStore } from "@/store/useUser";
 
 type BarberSelectionProps = {
   barbers: Barber[];
@@ -59,6 +54,7 @@ const BarberSelection = ({ barbers }: BarberSelectionProps) => {
 
         return (
           <button
+            type="button"
             key={barber.id}
             onClick={() => handleSelectBarber(barber.id)}
             disabled={isLoading !== null}

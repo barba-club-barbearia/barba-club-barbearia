@@ -1,7 +1,10 @@
 "use client";
 
+import { useSession } from "next-auth/react";
 import { useEffect, useRef, useState } from "react";
-import io, { Socket } from "socket.io-client";
+import io, { type Socket } from "socket.io-client";
+
+import { useUserStore } from "@/store/useUser";
 
 const SOCKET_URL = process.env.NEXT_PUBLIC_BASE_URL_WEB_SOCKET;
 
@@ -25,6 +28,7 @@ type UseQueueSocketProps = {
   initialQueue?: QueueItem[] | null;
   initialStatus?: boolean;
   barberId?: string;
+  userId?: string;
 };
 
 function resolveBreakUntil(breakUntil?: string | null) {
@@ -37,7 +41,10 @@ export const useQueueSocket = ({
   initialQueue = null,
   initialStatus,
   barberId,
+  userId,
 }: UseQueueSocketProps) => {
+  const { update: updateSession } = useSession();
+  const setUser = useUserStore((s) => s.setUser);
   const [queue, setQueue] = useState<QueueItem[] | null>(initialQueue);
   const [isOpen, setIsOpen] = useState<boolean | null>(
     typeof initialStatus === "boolean" ? initialStatus : null
@@ -51,9 +58,8 @@ export const useQueueSocket = ({
     if (!SOCKET_URL) return;
 
     const query: Record<string, string> = {};
-    if (barberId) {
-      query.barberId = barberId;
-    }
+    if (barberId) query.barberId = barberId;
+    if (userId) query.userId = userId;
 
     const socket = io(SOCKET_URL, {
       transports: ["websocket", "polling"],
@@ -73,6 +79,23 @@ export const useQueueSocket = ({
       setIsLoading(false);
     });
 
+    socket.on(
+      "USER_ROLE_UPDATED",
+      (payload: { userId: string; isAdmin: boolean }) => {
+        if (!payload?.userId || payload.userId !== userId) return;
+
+        const current = useUserStore.getState().user;
+        if (!current) return;
+
+        setUser({ ...current, isAdmin: payload.isAdmin });
+        updateSession({
+          user: {
+            isAdmin: payload.isAdmin,
+          },
+        });
+      }
+    );
+
     socket.on("connect", () => {
       console.log("Connected using:", socket.io.engine.transport.name);
     });
@@ -81,7 +104,7 @@ export const useQueueSocket = ({
       socket.disconnect();
       socketRef.current = null;
     };
-  }, [barberId]);
+  }, [barberId, userId, setUser, updateSession]);
 
   const handleBarberStatus = () => {
     setIsLoading(true);
@@ -98,13 +121,19 @@ export const useQueueSocket = ({
     socketRef.current?.emit("END_LUNCH_BREAK");
   };
 
-  const addToQueue = (userId: string) => {
+  const addToQueue = (targetUserId: string) => {
     if (!barberId) {
-      console.error("barberId ausente — selecione um barbeiro antes de entrar na fila");
+      console.error("barberId ausente — saia e entre de novo na conta");
+      alert(
+        "Não foi possível entrar na fila. Saia da conta e entre novamente."
+      );
       return;
     }
     setIsLoading(true);
-    socketRef.current?.emit("ADD_TO_QUEUE", { userId, barberId });
+    socketRef.current?.emit("ADD_TO_QUEUE", {
+      userId: targetUserId,
+      barberId,
+    });
   };
 
   const removeFromQueue = (id: string) => {

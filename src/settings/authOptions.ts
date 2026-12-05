@@ -1,9 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import CredentialsProvider from "next-auth/providers/credentials";
-import { compare } from "bcrypt";
+
 import { PrismaAdapter } from "@auth/prisma-adapter";
-import { AuthOptions } from "next-auth";
-import { JWT } from "next-auth/jwt";
+import { compare } from "bcrypt";
+import type { AuthOptions } from "next-auth";
+import type { JWT } from "next-auth/jwt";
+import CredentialsProvider from "next-auth/providers/credentials";
+import { ensureUserBarberId } from "@/lib/defaultBarber";
 import prisma from "@/lib/prisma";
 
 export const authOptions: AuthOptions = {
@@ -37,12 +39,14 @@ export const authOptions: AuthOptions = {
           throw new Error("Senha incorreta");
         }
 
+        const barberId = user.barberId ?? (await ensureUserBarberId(user.id));
+
         return {
           id: user.id,
           email: user.email,
           name: user.name,
           isAdmin: user.isAdmin,
-          barberId: user.barberId,
+          barberId,
         };
       },
     }),
@@ -65,8 +69,19 @@ export const authOptions: AuthOptions = {
         token.barberId = user.barberId;
       }
 
-      if (trigger === "update" && session?.user?.barberId) {
-        token.barberId = session.user.barberId;
+      // Barber fallback for older sessions (not polled — only when JWT runs).
+      if (token.id && !token.barberId) {
+        token.barberId = await ensureUserBarberId(token.id as string);
+      }
+
+      // Realtime promote/demote updates the JWT without re-login.
+      if (trigger === "update" && session?.user) {
+        if (typeof session.user.isAdmin === "boolean") {
+          token.isAdmin = session.user.isAdmin;
+        }
+        if (session.user.barberId) {
+          token.barberId = session.user.barberId;
+        }
       }
 
       return token;

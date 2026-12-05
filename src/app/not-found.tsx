@@ -1,9 +1,9 @@
 "use client";
 
-import React from "react";
-import { Button } from "@/components/ui/button";
 import { Scissors } from "lucide-react";
 import { useRouter } from "next/navigation";
+import React from "react";
+import { Button } from "@/components/ui/button";
 
 export default function NotFound() {
   const router = useRouter();

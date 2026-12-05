@@ -1,6 +1,6 @@
+import { Award, Clock, Star, User } from "lucide-react";
 import React from "react";
 import { Badge } from "@/components/ui/badge";
-import { Clock, Award, Star, User } from "lucide-react";
 
 const ABOUT_ME = {
   name: "Welligton da Silva",

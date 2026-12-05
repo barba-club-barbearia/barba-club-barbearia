@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
 import { getServerSession } from "next-auth";
-
-import { BarbershopProvider } from "@/contexts/BarberShop";
-
+import AppLayout from "@/components/AppLayout";
+import { AppStart } from "@/components/AppStart";
 import { QueryClientProviderComponent } from "@/components/QueryClientProvider";
 import { SessionProviderComponent } from "@/components/SessionProvider";
-import { AppStart } from "@/components/AppStart";
-
+import { BarbershopProvider } from "@/contexts/BarberShop";
+import { ensureUserBarberId, getDefaultBarberId } from "@/lib/defaultBarber";
 import { authOptions } from "@/settings/authOptions";
-
-import AppLayout from "@/components/AppLayout";
 
 export const metadata: Metadata = {
   title: "Barba Club",
@@ -31,11 +28,23 @@ export default async function AuthLayout({
   // don't wait on Mongo round-trips on every navigation.
   const session = await getServerSession(authOptions);
 
+  let barberId = session?.user?.barberId;
+  if (session?.user?.id && !barberId) {
+    barberId =
+      (await ensureUserBarberId(session.user.id)) ??
+      (await getDefaultBarberId()) ??
+      undefined;
+  }
+
+  const appUser = session?.user
+    ? { ...session.user, barberId: barberId ?? session.user.barberId }
+    : session?.user;
+
   return (
     <SessionProviderComponent>
       <QueryClientProviderComponent>
-        <BarbershopProvider barberId={session?.user.barberId}>
-          <AppStart user={session?.user} />
+        <BarbershopProvider barberId={barberId} userId={session?.user?.id}>
+          <AppStart user={appUser} />
           <AppLayout>{children}</AppLayout>
         </BarbershopProvider>
       </QueryClientProviderComponent>

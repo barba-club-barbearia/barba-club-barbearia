@@ -1,35 +1,15 @@
-import React from "react";
 import { Scissors } from "lucide-react";
+import React from "react";
 
 const HAIRCUTS = [
-  {
-    name: "Corte e barba",
-    price: "R$ 45",
-  },
-  {
-    name: "Corte com pigmentação",
-    price: "R$ 40",
-  },
-  {
-    name: "Nevou",
-    price: "R$ 70",
-  },
-  {
-    name: "Corte tesoura",
-    price: "R$ 35",
-  },
-  {
-    name: "Corte Máquina e Tesoura",
-    price: "R$ 30",
-  },
-  {
-    name: "Corte Máquina",
-    price: "R$ 25",
-  },
-  {
-    name: "Pé do Cabelo",
-    price: "R$ 10",
-  },
+  { name: "Corte", price: "R$ 35" },
+  { name: "Barba", price: "R$ 20" },
+  { name: "Corte + reflexo", price: "R$ 80" },
+  { name: "Corte + nevou", price: "R$ 95" },
+  { name: "Pezinho", price: "R$ 10" },
+  { name: "Moral bigodinho", price: "R$ 5" },
+  { name: "Pigmentação pretinho", price: "R$ 20" },
+  { name: "Sobrancelha", price: "R$ 10" },
 ];
 
 export default function HaircutsPage() {

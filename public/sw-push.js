@@ -24,8 +24,10 @@ self.addEventListener("push", (event) => {
   const title = payload.title || "Barba Club";
   const options = {
     body: payload.body || "",
+    // Large image inside the notification card (full-color OK).
     icon: payload.icon || "/icon.png",
-    badge: payload.badge || "/icons/favicon-96x96.png",
+    // Android status-bar / tray glyph: white silhouette on transparent only.
+    badge: payload.badge || "/icons/notification-badge.png",
     vibrate: [100, 50, 100],
     data: {
       url: payload.url || "/",
@@ -40,18 +42,20 @@ self.addEventListener("notificationclick", (event) => {
   const url = event.notification?.data?.url || "/";
 
   event.waitUntil(
-    clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
-      for (const client of clientList) {
-        if ("focus" in client) {
-          if ("navigate" in client) {
-            client.navigate(url);
+    clients
+      .matchAll({ type: "window", includeUncontrolled: true })
+      .then((clientList) => {
+        for (const client of clientList) {
+          if ("focus" in client) {
+            if ("navigate" in client) {
+              client.navigate(url);
+            }
+            return client.focus();
           }
-          return client.focus();
         }
-      }
-      if (clients.openWindow) {
-        return clients.openWindow(url);
-      }
-    })
+        if (clients.openWindow) {
+          return clients.openWindow(url);
+        }
+      })
   );
 });

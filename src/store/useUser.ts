@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
 
-import { User } from "@/types/user";
+import type { User } from "@/types/user";
 
 type State = {
   user: User | null;

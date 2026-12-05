@@ -1,6 +1,6 @@
+import { randomUUID as uuid } from "node:crypto";
 import { NextResponse } from "next/server";
 import { sendResetEmail } from "@/lib/emailService"; // Função de envio de e-mail
-import { randomUUID as uuid } from "node:crypto";
 import prisma from "@/lib/prisma";
 
 export async function POST(req: Request) {

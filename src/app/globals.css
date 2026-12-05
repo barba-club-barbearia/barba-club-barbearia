@@ -28,7 +28,9 @@ body {
 }
 
 /* Prevenir zoom em inputs no iOS */
-input, textarea, select {
+input,
+textarea,
+select {
   font-size: 16px;
 }
 
@@ -63,7 +65,7 @@ main {
     height: calc(var(--vh, 1vh) * 100) !important;
     height: -webkit-fill-available !important;
   }
-  
+
   html {
     height: 100vh !important;
     height: calc(var(--vh, 1vh) * 100) !important;

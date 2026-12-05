@@ -1,7 +1,7 @@
-import React from "react";
-import { Home, User, ScrollText } from "lucide-react";
+import { Home, ScrollText, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import React from "react";
 
 export const MenuSection = ({ onClickLink }: { onClickLink: () => void }) => {
   const pathname = usePathname();

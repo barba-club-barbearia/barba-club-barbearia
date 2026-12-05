@@ -1,7 +1,7 @@
 import { hash } from "bcrypt";
 import { NextResponse } from "next/server";
-import { normalizeName } from "@/utils/normalizeName";
 import prisma from "@/lib/prisma";
+import { normalizeName } from "@/utils/normalizeName";
 
 export async function POST(request: Request) {
   try {
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
       );
     }
 
-    let normalizedName;
+    let normalizedName: string;
 
     try {
       normalizedName = normalizeName(name);
@@ -32,20 +32,18 @@ export async function POST(request: Request) {
 
     const hashedPassword = await hash(password, 12);
 
-    // Buscar barbeiros
-    const barbers = await prisma.barber.findMany();
-    let barberId: string | undefined = undefined;
-
-    if (barbers.length === 1) {
-      barberId = barbers[0].id;
-    }
+    // Single-barber mode: always attach the default barber.
+    const defaultBarber = await prisma.barber.findFirst({
+      orderBy: { id: "asc" },
+      select: { id: true },
+    });
 
     const user = await prisma.user.create({
       data: {
         email,
         name: normalizedName,
         password: hashedPassword,
-        ...(barberId && { barberId }),
+        ...(defaultBarber?.id && { barberId: defaultBarber.id }),
       },
     });
 

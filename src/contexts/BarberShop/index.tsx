@@ -1,8 +1,8 @@
 "use client";
 
-import React, { createContext, useContext, ReactNode } from "react";
+import React, { createContext, type ReactNode, useContext } from "react";
+import type { QueueItem } from "@/app/types";
 import { useQueueSocket } from "@/hooks/useQueueSocket";
-import { QueueItem } from "@/app/types";
 
 interface BarbershopContextData {
   queue: QueueItem[] | null;
@@ -22,6 +22,7 @@ interface BarberShopProviderProps {
   initialStatus?: boolean;
   initialQueue?: QueueItem[] | null;
   barberId?: string;
+  userId?: string;
 }
 
 const BarbershopContext = createContext<BarbershopContextData | undefined>(
@@ -41,6 +42,7 @@ export const BarbershopProvider = ({
   initialStatus,
   initialQueue = null,
   barberId,
+  userId,
 }: BarberShopProviderProps) => {
   const {
     handleBarberStatus,
@@ -53,7 +55,7 @@ export const BarbershopProvider = ({
     breakUntil,
     queue,
     isLoading,
-  } = useQueueSocket({ initialQueue, initialStatus, barberId });
+  } = useQueueSocket({ initialQueue, initialStatus, barberId, userId });
 
   return (
     <BarbershopContext.Provider
